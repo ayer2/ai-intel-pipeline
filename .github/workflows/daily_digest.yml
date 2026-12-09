@@ -1,0 +1,49 @@
+name: Daily AI Intel Digest
+
+on:
+  schedule:
+    # 每天北京时间 08:30 (UTC 00:30) 自动运行
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore SQLite dedup cache
+        uses: actions/cache@v4
+        with:
+          path: data/intel.db
+          key: intel-db-${{ github.run_id }}
+          restore-keys: |
+            intel-db-
+
+      - name: Run AI Intel Pipeline
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          RSSHUB_BASE_URL: ${{ secrets.RSSHUB_BASE_URL }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python main.py
+
+      - name: Upload Digest Artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-digest
+          path: output/

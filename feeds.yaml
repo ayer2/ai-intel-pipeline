@@ -1,0 +1,82 @@
+# 一手信源配置（砍掉下游搬运号，只保留官方、开源、独立开发者一手源）
+# 支持标准 RSS URL，以及以 rsshub:// 开头的路由（会自动替换为 .env 中的 RSSHUB_BASE_URL）
+
+sources:
+  # === 1. 官方技术与产品发布 (Official Releases) ===
+  - name: "OpenAI News"
+    category: "official"
+    url: "https://openai.com/news/rss.xml"
+    enabled: true
+
+  - name: "Anthropic News"
+    category: "official"
+    url: "https://www.anthropic.com/news/rss.xml"
+    enabled: false  # 如官方无 RSS，可通过 RSSHub 路由替代
+
+  - name: "Hugging Face Blog"
+    category: "official"
+    url: "https://huggingface.co/blog/feed.xml"
+    enabled: true
+
+  # === 2. 国内一手独立开发 / 效率工具 / 开源社区 (Domestic Indie & Tech) ===
+  - name: "V2EX - 分享创造 (国内独立开发一手发布)"
+    category: "indie"
+    url: "https://www.v2ex.com/feed/create.xml"
+    enabled: true
+
+  - name: "少数派 (效率工具与国内用户痛点)"
+    category: "indie"
+    url: "https://sspai.com/feed"
+    enabled: true
+
+  - name: "阮一峰的网络日志 (开源工具与技术趋势)"
+    category: "opensource"
+    url: "https://www.ruanyifeng.com/blog/atom.xml"
+    enabled: true
+
+  # === 3. 海外开源项目与开发者生态 (作为灵感与技术源头) ===
+  - name: "GitHub Trending (Python AI/Agents)"
+    category: "opensource"
+    url: "rsshub://github/trending/daily/python"
+    enabled: true
+
+  - name: "Hacker News (Show HN - 新产品首发)"
+    category: "indie"
+    url: "https://hnrss.org/show?points=30"
+    enabled: true
+
+  # === 3. 真实变现的独立开发者 / 需求痛点 (Indie Hackers & Demand) ===
+  - name: "Indie Hackers"
+    category: "indie"
+    url: "rsshub://indiehackers/posts"
+    enabled: true
+
+  - name: "Product Hunt (Daily)"
+    category: "indie"
+    url: "https://www.producthunt.com/feed"
+    enabled: true
+
+  # === 4. X (Twitter) / Telegram 一手人物与频道 (需 RSSHub 可用) ===
+  # 建议只订阅真正做产品的 Builder 或一线研究员，不要订阅搬运大号
+  - name: "X - Pieter Levels (独立开发变现标杆)"
+    category: "indie"
+    url: "rsshub://twitter/user/levelsio"
+    enabled: false  # 需要自建 RSSHub 并配置 Twitter Cookie 后开启
+
+  - name: "Telegram - 一手 AI 频道示例"
+    category: "official"
+    url: "rsshub://telegram/channel/zaihuapd"
+    enabled: false  # 按需替换为你的高质量 Telegram 频道
+
+# === L1 规则黑名单：直接过滤掉明显的情绪/营销水文（不浪费 LLM Token） ===
+blacklist_keywords:
+  - "震惊"
+  - "重磅！彻底颠覆"
+  - "月入十万"
+  - "手把手教你暴富"
+  - "赶紧收藏"
+  - "不看后悔"
+  - "全网首发教程"
+  - "免费领资料"
+  - "扫码进群"
+  - "稳赚不赔"

@@ -1,0 +1,30 @@
+# 私有 RSSHub 部署模板（建议部署在你的美国纽约服务器上）
+# 仅绑定 127.0.0.1:1200，防止公网被他人盗用流量和 Cookie
+
+services:
+  rsshub:
+    image: diygod/rsshub:latest
+    container_name: rsshub-private
+    restart: always
+    ports:
+      - "127.0.0.1:1200:1200"
+    environment:
+      NODE_ENV: production
+      CACHE_TYPE: redis
+      REDIS_URL: "redis://redis:6379/"
+      # 缓存过期时间（秒），设为 1800（30分钟）避免短时间重复请求上游触发风控
+      CACHE_EXPIRE: 1800
+      # === 如需抓取 X (Twitter)，填入小号的 auth_token（从浏览器 Cookie 中获取） ===
+      # TWITTER_AUTH_TOKEN: "your_twitter_auth_token_here"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    container_name: rsshub-redis
+    restart: always
+    volumes:
+      - rsshub-redis-data:/data
+
+volumes:
+  rsshub-redis-data:
